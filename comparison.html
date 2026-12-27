@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Which corner went missing? · CT sampling</title>
+<style>
+:root{--paper:#f6f4ee;--ink:#172f30;--quiet:#496363;--line:#cbd5ce;--good:#006b59;--rust:#974022}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:auto;padding:33px 40px 50px}
+header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #acbdb4;padding-bottom:19px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.7px}
+header span:last-child{margin-left:auto;color:var(--quiet);letter-spacing:.6px;text-align:right}
+.logo{display:grid;grid-template:repeat(2,9px)/repeat(2,9px);gap:2px;transform:rotate(-8deg)}
+.logo i{background:var(--good)}.logo i:nth-child(2){background:#d27349}
+h1{font:normal clamp(40px,5vw,62px)/1.07 Georgia,serif;letter-spacing:-1.8px;margin:27px 0 10px}
+p{margin:0 0 15px} .intro{max-width:820px;color:var(--quiet);font-size:17px}
+
+[hidden]{display:none!important}
+body{font-variant-numeric:tabular-nums}
+.logo i:nth-child(2){background:var(--good)}
+.logo i:nth-child(3){background:#c66841}
+header span:first-of-type{white-space:nowrap}
+header .offline{display:flex;align-items:center;gap:8px}
+.offline::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good)}
+.intro{max-width:795px;line-height:1.52;margin-bottom:20px}
+.controls{display:flex;align-items:center;gap:17px;margin:20px 0}
+.control-name,.mini{font-size:12px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--quiet)}
+.choices{display:flex;padding:4px;background:#e6e9e1;border-radius:10px;gap:3px}
+button{border:0;border-radius:7px;padding:10px 22px;font:600 15px/1.35 system-ui,"Segoe UI",sans-serif;color:#335253;background:transparent;cursor:pointer;min-height:42px}
+button:hover{background:#d7dfd6}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible{outline:3px solid #a64220;outline-offset:3px}
+#hint{font-size:14px;color:var(--quiet);line-height:1.4;max-width:300px}
+.panel{background:#fffefa;border:1px solid #bdcfc5;border-radius:17px;overflow:hidden;box-shadow:0 5px 20px #233e3506}
+.sides{display:grid;grid-template-columns:45% 55%}
+.sides>section{min-width:0;padding:25px 30px}
+.map-area{background:#fbfbf6;border-right:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2,h3{margin:0;font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.55px}
+.detail{font-size:13px;color:var(--quiet)}
+.map{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;background:#fffefa;border:1px solid #b0c6bf;border-radius:11px;overflow:hidden;margin:16px 0 13px}
+.block{position:relative;min-height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 5px;background:#d9ebe2;color:#114e42}
+.block .address{font-size:12px;font-weight:650;letter-spacing:.7px}
+.value{font-size:35px;line-height:1.1;letter-spacing:-1px;font-weight:600}
+.share{font-size:12px;font-weight:550}
+.block.blank{background:#e9ede7;color:#4b625e}
+.block.lost{background:repeating-linear-gradient(-45deg,#ffffff00 0 9px,#ba52250d 9px 11px),#f6decc;color:#81371d;box-shadow:inset 0 0 0 2px #b86540;border-bottom-left-radius:10px}
+.lost .share{font-weight:750}
+.cross{display:grid;place-items:center;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:24px;height:24px;border:3px solid white;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.cross::before{content:"";width:6px;height:6px;border-radius:50%;background:white}
+.map-note{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;color:var(--quiet);margin-bottom:0}
+.map-note b{color:var(--rust)}
+.key{flex:0 0 15px;height:15px;margin-top:3px;border-radius:3px;background:repeating-linear-gradient(-45deg,#f6decc 0 3px,#d89779 3px 4px);border:1px solid #ad5a38}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);align-items:center;margin:17px 0 9px;text-align:center}
+.score{display:flex;flex-direction:column;line-height:1.1;gap:4px}
+.score span{font-weight:650;font-size:14px;color:var(--quiet)}
+.score strong{font-size:clamp(55px,7vw,81px);letter-spacing:-3px;font-weight:560;line-height:1}
+.old{color:var(--rust)}.new{color:var(--good)}
+.arrow{height:2px;width:78%;background:#76918a;position:relative;margin:21px auto 0}
+.arrow:after{content:"";position:absolute;right:0;top:-5px;width:10px;height:10px;border-right:2px solid #76918a;border-top:2px solid #76918a;transform:rotate(45deg)}
+.explanation{min-height:44px;margin:12px 0 17px;color:#354f4c;font-size:15px;line-height:1.46}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+th,td{padding:7px 0;border-top:1px solid #dbe3dd;text-align:right}
+th:first-child{text-align:left}
+tbody th{font-weight:450;color:var(--quiet)}
+thead th{font-size:12px;letter-spacing:.3px;color:var(--quiet)}
+tbody td{width:22%;font-weight:620}
+tbody td:last-child{color:var(--good)}
+.checks{padding:19px 30px 21px;background:#edf4ee;border-top:1px solid #c4d7cb;display:grid;grid-template-columns:calc(45% - 17px) 1fr;gap:46px;align-items:center}
+.checks h3{font-size:15px;letter-spacing:-.15px;line-height:1.4}
+.planes{display:flex;gap:4px;margin-top:9px}
+.planes i{flex:1;border-radius:3px;height:15px;background:#cad8d0;border:1px solid #a8bfb1}
+.planes i.different{background:var(--good);border-color:var(--good)}
+.checks p{margin:0;color:#365449;font-size:14px;line-height:1.55}
+.checks strong{font-weight:700;color:#084f41}
+footer{padding-top:18px;font-size:13px;line-height:1.55;color:var(--quiet);display:flex;gap:14px}
+footer strong{color:var(--ink);white-space:nowrap}
+footer p{max-width:800px}
+#problem,noscript p{padding:15px 20px;background:#fae4d7;color:#7b3219;border-left:4px solid var(--rust);margin:16px 0}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#pending{color:var(--quiet);padding-block:20px}
+@media(max-width:895px){
+ main{padding:25px 26px 32px}
+ .sides>section{padding:22px}
+ .checks{padding:18px 22px;gap:30px}
+ .block{min-height:120px}
+ .row{gap:7px}
+ h2{font-size:18px}
+ .detail{font-size:12px}
+ #hint{max-width:220px}
+ button{padding-inline:16px}
+ .controls{gap:12px}
+}
+@media(max-width:740px){
+ main{max-width:570px;padding:22px 18px 25px}
+ header{font-size:11px;letter-spacing:1px;gap:9px;padding-bottom:14px}
+ .intro{font-size:16px;line-height:1.45;margin-bottom:18px}
+ h1{margin-top:22px;font-size:clamp(37px,8vw,46px);letter-spacing:-1.35px;text-wrap:balance}
+ .control-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .controls{display:block;margin:0 0 13px}
+ .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ button{padding:10px 3px;font-size:14px}
+ #hint{display:block;max-width:none;margin:8px 1px 0;font-size:13px}
+ .sides{display:flex;flex-direction:column}
+ .sides>section{padding:19px}
+ .readout{order:-1}
+ .hero{margin-top:14px;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr)}
+ .score strong{font-size:clamp(49px,14vw,64px);letter-spacing:-2px}
+ .explanation{min-height:0;font-size:14px;margin-bottom:13px}
+ th,td{padding-block:6px}
+ .map-area{border-right:none;border-top:1px solid var(--line)}
+ .block{min-height:105px}
+ .map{margin-top:14px}
+ .checks{grid-template-columns:1fr;gap:15px;padding:18px 19px}
+ footer{display:block;padding-top:15px}
+ footer p{margin-top:4px}
+}
+@media(max-width:380px){
+ main{padding-inline:13px}
+ .sides>section,.checks{padding:15px}
+ header{font-size:10px}
+ .offline::before{display:none}
+ .detail{font-size:11px}
+ h2{font-size:17px}
+ table, .map-note, .checks p{font-size:13px}
+ thead th{font-size:11px}
+ .share{font-size:11px}
+ .score span{font-size:13px}
+}
+@media(forced-colors:active){.block,.planes i,button{border:1px solid CanvasText}button[aria-pressed=true],.lost{outline:3px solid Highlight;outline-offset:-4px}.arrow{background:CanvasText}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span>InkTab · CT sampling</span>
+    <span class="offline">Offline example</span>
+  </header>
+  <h1>Which corner went missing?</h1>
+  <p class="intro">The first pixel sits between four source blocks. Each contributes a quarter of its value. Change the source pattern to see what happens when the sampler misses one.</p>
+  <div class="controls">
+    <span class="control-name" id="source-label">Source pattern</span>
+    <div class="choices" role="group" aria-labelledby="source-label">
+      <button id="flat" data-mode="flat" type="button" aria-pressed="true" aria-controls="results">Uniform</button>
+      <button id="corner" data-mode="corner" type="button" aria-pressed="false" aria-controls="results">One block</button>
+      <button id="empty" data-mode="empty" type="button" aria-pressed="false" aria-controls="results">Empty</button>
+    </div>
+    <span id="hint"></span>
+  </div>
+  <noscript><p>Enable JavaScript to run this local comparison.</p></noscript>
+  <p id="problem" role="alert" hidden></p>
+  <p id="pending">Checking the generated tile…</p>
+  <div id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="panel" id="results" aria-busy="true" hidden>
+    <div class="sides">
+      <section class="map-area" aria-labelledby="map-title">
+        <div class="row">
+          <h2 id="map-title">Four equal shares</h2>
+          <span class="detail">Block layer Z = 2</span>
+        </div>
+        <div class="map" role="group" aria-label="Source blocks around the first pixel, each weighted 25 percent">
+          <div class="block"><span class="address">Y4 · X4</span><span class="value"></span><span class="share"></span></div>
+          <div class="block"><span class="address">Y4 · X5</span><span class="value"></span><span class="share"></span></div>
+          <div class="block lost"><span class="address">Y5 · X4</span><span class="value"></span><span class="share"></span></div>
+          <div class="block"><span class="address">Y5 · X5</span><span class="value"></span><span class="share"></span></div>
+          <span class="cross" aria-hidden="true"></span>
+        </div>
+        <p class="map-note"><span class="key" aria-hidden="true"></span>
+          <span>The dot marks the sample. The original lookup skips <b>Y5 · X4</b>, the lower-left block. The corrected lookup requests all four.</span>
+        </p>
+      </section>
+      <section class="readout" aria-labelledby="value-title">
+        <div class="row">
+          <h2 id="value-title">First pixel</h2>
+          <span class="detail">Middle plane · 9 of 17</span>
+        </div>
+        <div class="hero">
+          <div class="score"><span>Original</span><strong class="old" id="before"></strong></div>
+          <span class="arrow" aria-hidden="true"></span>
+          <div class="score"><span>Corrected</span><strong class="new" id="after"></strong></div>
+        </div>
+        <p class="explanation" id="explanation"></p>
+        <table>
+          <caption class="sr">First-pixel support and measurements for the entire generated tile</caption>
+          <thead><tr><th scope="col">Measurement</th><th scope="col">Original</th><th scope="col">Corrected</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">First-pixel mask</th><td id="mask-before"></td><td id="mask-after"></td></tr>
+            <tr><th scope="row">Active pixels</th><td id="active-before"></td><td id="active-after"></td></tr>
+            <tr><th scope="row">Block requests</th><td id="requests-before"></td><td id="requests-after"></td></tr>
+            <tr><th scope="row">Incorrect samples</th><td id="wrong-before"></td><td id="wrong-after"></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <section class="checks" aria-labelledby="depth-label">
+      <div>
+        <h3 id="depth-label"></h3>
+        <div class="planes" id="planes" aria-hidden="true"></div>
+      </div>
+      <p><strong id="check-label"></strong> <span id="totals"></span></p>
+    </section>
+  </div>
+  <footer><strong>Test scope</strong><p>One generated 256 × 256 tile, sampled at 17 depths. Requests are calls to an in-memory source. This check uses no scan or model and measures neither network traffic nor speed.</p></footer>
+</main>
+<script src="js/original.js"></script>
+<script>const Before=window.InkCore;</script>
+<script src="js/core.js"></script>
+<script>const After=window.InkCore;</script>
+<script>
+const SIZE = 256, DEPTH = 17, MIDDLE = 8 * SIZE * SIZE;
+function plane(Core) {
+  const n = 33 * 33;
+  const coords = [0, 1, 2].map(() => new Float32Array(n));
+  for (let p = 0; p < n; ++p) {
+    coords[0][p] = 319.5 + 8 * (p % 33);
+    coords[1][p] = 319.5 - 8 * Math.floor(p / 33);
+    coords[2][p] = 160;
+  }
+  return new Core.Sheet("generated plane", ...coords, 33, 33, 8);
+}
+
+async function runExample(Core, mode) {
+  const requests = [];
+  const filled = new Uint8Array(64 ** 3).fill(200);
+  const V = {
+    shape: [512, 768, 768],
+    async chunk(z, y, x) {
+      requests.push([z, y, x]);
+      if (mode === "empty") return null;
+      if (mode === "corner" && !(z === 2 && y === 5 && x === 4)) return null;
+      return filled;
+    }
+  };
+  const tile = await plane(Core).tile(V, 0, 0, SIZE, DEPTH, 0);
+  const center = tile.vol.subarray(MIDDLE, MIDDLE + SIZE * SIZE);
+  const distances = Array.from({length: DEPTH}, (_, i) => tile.vol[i * SIZE * SIZE]);
+  return {center, requests, mask: tile.mask, active: tile.n, distances, vol: tile.vol};
+}
+
+async function compare(mode) {
+  const [stock, repaired] = await Promise.all(
+    [Before, After].map(api => runExample(api, mode)));
+  const expected = mode === "flat" ? 200 : mode === "corner" ? 50 : 0;
+  let wrong = 0, masks = 0, changed = 0, originalWrong = 0;
+  for (let i = 0; i < repaired.vol.length; ++i) {
+    const correct = mode === "flat" ? 200 : (i % (SIZE * SIZE) === 0 ? expected : 0);
+    wrong += +(repaired.vol[i] !== correct);
+    originalWrong += +(stock.vol[i] !== correct);
+    changed += +(stock.vol[i] !== repaired.vol[i]);
+  }
+  for (let i = 0; i < repaired.mask.length; ++i) {
+    const present = Number(mode === "flat" || (i === 0 && mode === "corner"));
+    if (repaired.mask[i] !== present) throw Error("Unexpected support on the exact path");
+    masks += +(stock.mask[i] !== repaired.mask[i]);
+  }
+  if (wrong !== 0 || stock.distances[8] !== (mode === "flat" ? 150 : 0)) {
+    throw Error("The pinned demonstration did not reproduce");
+  }
+  return {stock, repaired, expected, wrong, masks, changed, originalWrong};
+}
+
+</script>
+<script>
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const put = (id, value) => { byId(id).textContent = value; };
+  const fmt = n => n.toLocaleString("en-US");
+  const buttons = Array.from(document.querySelectorAll("[data-mode]"));
+  const blocks = Array.from(document.querySelectorAll(".block"));
+  const titles = {
+    flat: "Every source block holds 200.",
+    corner: "Only the lower-left block holds 200.",
+    empty: "All source blocks are empty."
+  };
+  const hasBlock = (tile, y, x) => tile.requests.some(k => k[0] === 2 && k[1] === y && k[2] === x);
+  const onOff = bit => bit ? "1 · On" : "0 · Off";
+  let latest = 0;
+
+  function display(mode, result) {
+    const {stock, repaired, expected, changed, masks, originalWrong, wrong} = result;
+    const from = stock.center[0], to = repaired.center[0];
+    const positions = [[4,4],[4,5],[5,4],[5,5]];
+    if (hasBlock(stock,5,4) || !positions.every(([y,x]) => hasBlock(repaired,y,x)) ||
+        !positions.every(([y,x],i) => i === 2 || hasBlock(stock,y,x)) || to !== expected) {
+      throw new Error("The source pattern differs from the prepared example.");
+    }
+    positions.forEach((_,i) => {
+      const present = mode === "flat" || (mode === "corner" && i === 2);
+      const block = blocks[i];
+      block.classList.toggle("blank", !present);
+      block.querySelector(".value").textContent = present ? "200" : "0";
+      block.querySelector(".share").textContent =
+        i === 2 ? "Missed · 25%" : (present ? "25% weight" : "Empty · 25%");
+    });
+    put("before", fmt(from));
+    put("after", fmt(to));
+    put("explanation", {
+      flat: "The original keeps three shares. The fourth adds " + (to-from) + ", restoring the uniform value of " + expected + ".",
+      corner: "The only filled block contributes 200 ÷ 4 = " + expected + ". Finding it also switches the first pixel’s mask on.",
+      empty: "All four shares contribute zero. Both lookups return the expected " + expected + " and leave the pixel’s mask off."
+    }[mode]);
+    for (const [side,tile] of [["before",stock],["after",repaired]]) {
+      put("mask-"+side, onOff(tile.mask[0]));
+      put("active-"+side, fmt(tile.active));
+      put("requests-"+side, fmt(tile.requests.length));
+    }
+    put("wrong-before",fmt(originalWrong));
+    put("wrong-after",fmt(wrong));
+    const flags = repaired.distances.map((v,i) => v !== stock.distances[i]);
+    const count = flags.filter(Boolean).length;
+    put("depth-label", count + " of " + flags.length + " depths changed at this pixel");
+    byId("planes").replaceChildren(...flags.map(hit => {
+      const bar = document.createElement("i");
+      if (hit) bar.className = "different";
+      return bar;
+    }));
+    put("check-label", "Corrected values and mask match the expected result.");
+    put("totals",fmt(changed)+" of "+fmt(repaired.vol.length)+" samples changed. "+
+        fmt(masks)+" of "+fmt(repaired.mask.length)+" mask pixels changed.");
+    put("announce",titles[mode]+" First pixel changed from "+from+" to "+to+
+        ". Expected "+expected+". "+count+" of "+flags.length+" depths changed. "+
+        "Mask changed at "+masks+" pixels.");
+  }
+
+  async function show(mode) {
+    const request = ++latest;
+    buttons.forEach(b => b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+    put("hint",titles[mode]);
+    byId("problem").hidden = true;
+    byId("results").setAttribute("aria-busy","true");
+    try {
+      if (!Before || !After || Before === After) throw new Error("Missing comparison files");
+      const result = await compare(mode);
+      if (request !== latest) return;
+      display(mode,result);
+      byId("results").hidden = false;
+    } catch (_) {
+      if (request !== latest) return;
+      byId("results").hidden = true;
+      put("problem","The comparison could not be verified. Open comparison.html in the completed, prepared folder with both local scripts in its js folder.");
+      byId("problem").hidden = false;
+    } finally {
+      if (request === latest) {
+        byId("pending").hidden = true;
+        byId("results").setAttribute("aria-busy","false");
+      }
+    }
+  }
+
+  buttons.forEach(button => button.addEventListener("click", () => show(button.dataset.mode)));
+  show("flat");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "schema": "inktab-strict-v1",
+  "stock_sha256": "43a002be3e55c0f576d6d1be092b350d3ad9562363f896c4384cf2322d9b9fed",
+  "line_count": 514,
+  "after_25": "stats.strictSource = inkStrict.counts;\n",
+  "replace_77_83": "      return inkStrict.decode(e, u);\n",
+  "after_99": "    inkStrict.layout(meta);\n",
+  "replace_104_107": "  shard(name) {\n    const urlKey = this.prefix + \"0/c/\" + name;\n    return inkStrict.index(this.index, name, () => range(urlKey, \"bytes=-65540\"));\n  }\n",
+  "replace_126": "    if (c !== undefined) return inkStrict.hit(this.chunks, k, c);\n",
+  "replace_129_136": "      c.v = await inkStrict.block(this, [z, y, x], () => {\n        const pending = getDecoder();\n        pending.catch(() => { if (decoder === pending) decoder = undefined; });\n        return pending;\n      });\n      return c.v;\n",
+  "replace_138": "    c.p.catch(() => { inkStrict.counts.rejectedBlocks++; inkStrict.drop(this.chunks, k, c); });\n",
+  "after_d94_plan": "    inkStrict.observe(pt, mask, plan.invalid);\n"
+}
