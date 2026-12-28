@@ -2,6 +2,8 @@
 
 An independent local source-selection fix for [InkTab](https://github.com/pifulicaa/inktab). It builds a separate copy that requests every in-volume 64³ block that contributes to a trilinear sample. The original folder stays intact.
 
+**[Compare the original and corrected readers in one command](one-step/README.md).** Use Node.js 26 and the supported InkTab `js/core.js` to check a generated tile without building the app. With this repository alone, `node test.mjs` checks both project planners against an independent calculation.
+
 InkTab flattens CT data along surface normals. Its [original tile planner](https://github.com/pifulicaa/inktab/blob/3d55d7247aa55248738a15c35e01be9cd0f0383a/js/core.js#L194-L214) estimates the needed blocks with sparse probes. A missed neighbor contributes zero in the sampler. A tile can therefore look plausible while containing incorrect inputs. If a whole depth profile goes dark, the sampler can also remove a valid pixel from its mask.
 
 ## Choose a workflow
