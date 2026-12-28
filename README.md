@@ -8,6 +8,10 @@ InkTab flattens CT data along surface normals. Its [original tile planner](https
 
 The [operator build](operator/README.md) combines the sampling correction with two changes for batch work. Late list replies cannot replace a newer segment choice. Stop lets work already claimed settle. Partially processed sheets may leave previews. Only completed sheets can contribute scores or exports. Confirm the selected segment before starting. Save each run in its own folder.
 
+For a five- or seven-depth developer check, start with an ordinary operator build and [reuse overlapping samples](tail/README.md). The optional tool writes a separate copy. Its generated checks compare samples, masks and scheduling behavior. The [measurements](tail/COMPARISON.md) distinguish this code from the earlier single-tile controls.
+
+AI agents implemented, tested and reviewed the depth reuse supplement. The offline examples use generated inputs. We have no human evaluation or upstream endorsement.
+
 [Check segment choice and Stop](witness/README.md) reproduces six controlled event sequences in both versions using generated inputs. It needs no scans, model or GPU. The schedules illustrate failure modes. They do not measure how often operators encounter them.
 
 For the sampling change alone, the original steps below start inside this repository and support optional Reader V5 assets. For the operator build and its tests, start one level above this folder. The operator build omits those assets.

@@ -28,6 +28,8 @@ Use ordinary, single-link files in local folders without symlinks or junctions. 
 
 Keep the nine files together. Verification expects the five paths above plus `comparison.html`, `selection.json`, `PLANNER-LICENSE.txt` and `js/original.js`. Keep `app.js` and `core.js` from the same build. The original reader is for comparison only. Start from a clean upstream source. Extra input files are ignored. **Reader V5 is unavailable** despite its script and menu entry.
 
+**Trying [depth reuse](../tail/README.md)?** Keep this complete ordinary build as the baseline. The separate six-file copy has its own verifier and `fast-tail.json`. Use the original nine-file ordinary directory for the segment-selection and Stop witness.
+
 ## Choose how to handle missing data
 
 Both modes request all in-volume blocks contributing to each finite trilinear sample. Both refuse a missing body for a listed block.
@@ -54,7 +56,7 @@ In `index.html`, select a source. For **Published segments**, wait for the curre
 3. Import the CSV by header with support for quoted commas, doubled quotes and embedded line breaks. Keep `id` and `shifts` as text.
 4. Within that folder, match `sheet3` in a PNG name to `sheet_index` 3. Sorting can move it to another row. Check `id`, `volume`, `model` and `shifts` against the intended job.
 5. Check `run_state` and `completed_sheets` against `total_sheets`. Each exported sheet should have `done` equal to `total`. Treat scores with zero `supported_pixels` as unavailable.
-6. For an archive, add a note identifying the input selection and a copy of the build’s `selection.json`. That receipt identifies the software only. It cannot prove which inputs produced a file.
+6. Keep a note identifying the selection. For ordinary and strict operator copies retain `selection.json`. For the depth reuse derivative, follow [its receipt guidance](../tail/README.md#keep-the-two-builds-distinct). The receipt identifies the software only.
 
 ## Read the exports
 
