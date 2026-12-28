@@ -4,6 +4,14 @@ An independent local source-selection fix for [InkTab](https://github.com/pifuli
 
 InkTab flattens CT data along surface normals. Its [original tile planner](https://github.com/pifulicaa/inktab/blob/3d55d7247aa55248738a15c35e01be9cd0f0383a/js/core.js#L194-L214) estimates the needed blocks with sparse probes. A missed neighbor contributes zero in the sampler. A tile can therefore look plausible while containing incorrect inputs. If a whole depth profile goes dark, the sampler can also remove a valid pixel from its mask.
 
+## Choose a workflow
+
+The [operator build](operator/README.md) combines the sampling correction with two changes for batch work. Late list replies cannot replace a newer segment choice. Stop lets work already claimed settle. Partially processed sheets may leave previews. Only completed sheets can contribute scores or exports. Confirm the selected segment before starting. Save each run in its own folder.
+
+[Check segment choice and Stop](witness/README.md) reproduces six controlled event sequences in both versions using generated inputs. It needs no scans, model or GPU. The schedules illustrate failure modes. They do not measure how often operators encounter them.
+
+For the sampling change alone, the original steps below start inside this repository and support optional Reader V5 assets. For the operator build and its tests, start one level above this folder. The operator build omits those assets.
+
 ## Try a small correction
 
 Use a current Chrome or Edge, Python 3.10 or newer, and a clean local copy of the [supported upstream revision](https://github.com/pifulicaa/inktab/tree/3d55d7247aa55248738a15c35e01be9cd0f0383a). The builder uses only the Python standard library and runs offline. Start inside this project with a short, writable parent path. On Windows, long paths can cause a partial build. Skip the Git commands if you already have that revision beside this folder.
