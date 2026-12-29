@@ -1,0 +1,2 @@
+# Keep source-check hashes and runnable shell files identical across checkouts.
+* -text

@@ -1,0 +1,719 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-mizIpvB40qYzgjIlw2krW7eAii1sswCm53sXQeBxw4U='">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InkTab · Deck inspector</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1216;--panel:#171d22;--line:#323b42;--soft:#a9b6bf;--text:#edf3f6;--mint:#75e3cc;--gold:#ffb663;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;border:1px solid #445059;border-radius:6px;padding:6px 12px;color:inherit;background:#222b32;font-weight:550;min-height:34px;white-space:nowrap}
+button:hover:enabled{background:#303c44;border-color:#758891}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button.positive{background:var(--mint);border-color:var(--mint);color:#092f2b}
+button.positive:hover{background:#b5f9eb}
+header,.row,.bar,.controls{display:flex;align-items:center;gap:10px}
+header{min-height:62px;border-bottom:1px solid var(--line);padding:12px 22px;background:#171d22;flex-wrap:wrap}
+h1{display:flex;align-items:baseline;gap:12px;font-size:17px;font-weight:600;margin:0;letter-spacing:-.4px}
+h1 b{font-weight:750;color:var(--mint)}
+h1 span{padding-left:12px;border-left:1px solid #435159}
+.push{margin-left:auto}
+.note,small,footer{font-size:13px;color:var(--soft)}
+.tag{letter-spacing:1.5px;font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase}
+.num,#scale{font-family:var(--mono);font-variant-numeric:tabular-nums}
+#empty{min-height:calc(100svh - 66px);display:grid;place-items:center;padding:22px;background:radial-gradient(#273036 1px,transparent 1px) center/24px 24px}
+.drop{max-width:505px;background:#151c21;border:1px solid #39464c;border-radius:16px;padding:42px 32px;text-align:center;box-shadow:0 18px 68px #0005}
+.drop p{color:#b9c6ce;max-width:360px;margin:8px auto 22px}
+.drop small{display:block;margin-top:24px}
+h2{font-size:25px;letter-spacing:-.6px;font-weight:600;margin:0}
+.logo{width:57px;height:37px;border-radius:6px;border:2px solid var(--mint);margin:6px auto 37px;transform:rotate(-19deg) skewX(19deg);background:#284640;box-shadow:0 6px #172826,0 7px #67ad9e,0 13px #172826,0 14px #46786f}
+#message{margin:16px auto 0;max-width:365px;color:var(--gold)}
+#message:empty{display:none}
+body.over::after{content:"Drop a single .itd file";position:fixed;inset:8px;background:#0d211dfa;border:2px dashed var(--mint);border-radius:12px;display:grid;place-items:center;pointer-events:none;font-size:22px;z-index:2}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) 306px;min-height:calc(100svh - 62px)}
+#viewer{min-width:0;display:grid;grid-template-rows:auto minmax(330px,1fr) auto}
+.bar{padding:9px 16px;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#141a1f}
+.bar button,.controls button{padding:4px 10px}
+#scale{font-size:13px;text-align:center;min-width:55px}
+#tint[aria-pressed=true]{border-color:#bc844b;color:#ffd093;background:#33291f}
+#tint::before{content:"";display:inline-block;width:9px;height:9px;background:#d78848;margin-right:7px;border-radius:2px}
+#tint[aria-pressed=false]::before{background:transparent;border:1px solid}
+#stage{position:relative;overflow:hidden;background-color:#090d10;background-image:radial-gradient(#1e262d 1px,transparent 1px);background-size:19px 19px}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;image-rendering:pixelated;outline:none}
+canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+canvas:active{cursor:grabbing}
+#marker{position:absolute;pointer-events:none;width:31px;height:31px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
+#marker::before,#marker::after{content:"";position:absolute;inset:15px 0;background:linear-gradient(to right,var(--mint) 35%,transparent 35% 65%,var(--mint) 65%)}
+#marker::after{transform:rotate(90deg)}
+.controls{border-top:1px solid var(--line);padding:13px 17px;gap:14px;flex-wrap:wrap}
+#depth{min-width:3em;font:600 21px var(--mono);color:var(--mint)}
+#slider{accent-color:var(--mint);width:100%;margin:0;cursor:pointer}
+.track{flex:1;min-width:140px}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font:12px var(--mono)}
+aside{border-left:1px solid var(--line);background:var(--panel)}
+section{padding:16px 19px;border-bottom:1px solid var(--line)}
+section h2{font-size:15px;letter-spacing:0}
+#mode{color:var(--mint);min-width:0;text-align:right;overflow-wrap:anywhere}
+aside section:first-child>.row:first-child{min-height:38px}
+aside .row h2{flex:none}
+aside section{min-width:0}
+#probe,#range,dd{overflow-wrap:anywhere}
+#jump{margin-top:12px;gap:7px;flex-wrap:wrap}
+#jump label{min-width:0;flex:1 0 106px;color:var(--soft)}
+#jump button{align-self:flex-end;padding:6px 9px;margin-left:auto}
+#jump input{width:100%;min-width:0;background:#0c1216;color:var(--text);border:1px solid #445059;border-radius:5px;height:34px;padding:5px 6px;font:14px var(--mono)}
+#jumpError,#warning{color:var(--gold);font-size:13px}
+#raw{font:500 39px var(--mono);letter-spacing:-1.5px}
+#support{border-radius:5px;padding:4px 8px;font-size:13px;background:#183833;color:var(--mint)}
+#support.off{color:var(--gold);background:#382e24}
+#profile{height:78px;margin:12px 0 6px;display:flex;gap:3px;align-items:flex-end;background:linear-gradient(transparent 49%,#3c454c 50%,transparent 51%);border-bottom:1px solid #53616a}
+#profile i{flex:1;background:#6f858f;min-height:0;border-radius:2px 2px 0 0}
+#profile .on{background:var(--mint);position:relative}#profile .on::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--mint)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0 0}
+dt{color:var(--soft)}
+dd{margin:0;text-align:right;font-family:var(--mono)}
+footer{padding:14px 19px}
+footer div+div{margin-top:5px}
+kbd{font:13px var(--mono);color:#ecf1f4}
+#probe{min-height:38px;margin-top:7px}
+@media(min-width:841px){#workspace{height:calc(100svh - 62px);min-height:510px}aside{overflow-y:auto;scrollbar-width:thin}}
+@media(min-width:841px) and (max-width:970px){.controls{gap:8px;padding-inline:10px}}
+@media(max-width:840px){#workspace{display:block}#stage{height:56svh;min-height:320px}aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));border:0}header{padding:10px 12px}header .note{display:none}.bar{padding:9px}.controls{gap:8px;padding:10px}.drop{padding:34px 16px}}
+@media(max-width:520px){h1{font-size:15px;gap:8px}h1 span{padding-left:8px}.bar .note{width:100%;order:5}.track{order:5;flex-basis:100%}}
+.actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.actions button{min-height:40px;padding-inline:17px}
+#example{border-color:#51656d;background:#1b272d;color:#e2eff2}
+#example:enabled:hover{background:#263a42;border-color:var(--mint)}
+#exampleTag{color:var(--gold)}
+#exampleHint{font-size:13px;margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--gold);background:#30271b;color:#ffdeae;border-radius:4px;line-height:1.5}
+.drop{width:min(100%,478px);min-width:0}
+.drop small{margin-top:15px}
+#demoHelp{margin-top:7px;color:#acd9ce}
+@media(max-width:520px){
+  #empty{padding:12px}
+  .drop{padding:25px 12px}
+  .actions{gap:8px}
+  .actions button{padding-inline:9px;flex:1 0 auto}
+  .drop p{margin:8px auto 18px}
+  h1{flex-wrap:wrap}
+  header{row-gap:7px}
+}
+@media(max-height:500px){
+  #empty{padding:10px 12px}
+  .logo{display:none}
+  .drop{padding-block:17px}
+  .drop p{margin:5px auto 11px}
+  .drop small{margin-top:10px}
+  h2{font-size:21px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>InkTab</b><span id="deckTitle">Deck inspector</span><span id="exampleTag" hidden></span></h1>
+  <span class="push"></span><span class="note">Offline · CT samples</span>
+  <button id="clear" hidden>Clear</button>
+  <button id="open" hidden>Open deck</button>
+  <input id="picker" type="file" accept=".itd,application/octet-stream" hidden>
+</header>
+<main>
+  <div id="empty">
+    <div class="drop">
+      <div class="logo" aria-hidden="true"></div>
+      <h2>Inspect a CT deck</h2>
+      <p>Follow one sheet position through 17 depth samples. Each stored value is a rounded CT interpolation.</p>
+      <div class="actions">
+        <button type="button" id="choose" class="positive">Open local deck</button>
+        <button type="button" id="example" aria-describedby="demoHelp">Try example</button>
+      </div>
+      <small id="demoHelp">The example is generated here. No file needed.</small>
+      <small>You can also drop one .itd file. Nothing is uploaded.</small>
+      <div id="message" role="status"></div>
+    </div>
+  </div>
+  <div id="workspace" hidden>
+    <div id="viewer">
+      <div class="bar">
+        <button id="fit" title="Fit the full rectangle">Fit</button>
+        <button id="one" title="One canvas pixel per site">1:1</button>
+        <button id="minus" aria-label="Zoom out">−</button><span id="scale"></span>
+        <button id="plus" aria-label="Zoom in">+</button>
+        <span class="note push">X right · Y down</span>
+        <button id="tint" aria-pressed="true">Tint zero stacks</button>
+      </div>
+      <div id="stage">
+        <canvas tabindex="0" id="image" aria-label="Inspect CT samples" aria-describedby="keys" width="1" height="1"></canvas>
+        <span id="marker" hidden></span>
+      </div>
+      <div class="controls">
+        <div><label for="slider" class="tag">Signed depth</label><div id="depth"></div></div>
+        <button id="prev" aria-label="Previous layer">‹</button>
+        <div class="track">
+          <input id="slider" type="range" min="0" max="16" step="1">
+          <div class="ends"><span id="low"></span><span id="layer"></span><span id="high"></span></div>
+        </div>
+        <button id="next" aria-label="Next layer">›</button>
+        <button id="surface">Surface (depth 0)</button>
+      </div>
+    </div>
+    <aside>
+      <section>
+        <div class="row"><h2>Parent pixel</h2><span id="mode" class="push note"></span></div>
+        <div id="jump" class="row">
+          <label>X<input id="x" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+          <label>Y<input id="y" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+          <button id="go">Go</button>
+        </div>
+        <div id="jumpError" role="status"></div>
+        <div id="range" class="note"></div>
+        <p id="exampleHint" hidden></p>
+      </section>
+      <section>
+        <div class="tag">Stored value · 0–255</div>
+        <div class="row"><span id="raw"></span><span id="support" class="push"></span></div>
+        <div id="profile" aria-hidden="true"></div>
+        <div class="ends"><span id="first"></span><span>Depth profile</span><span id="last"></span></div>
+        <div id="probe" role="status" class="note"></div>
+      </section>
+      <section>
+        <h2>Deck settings</h2>
+        <dl>
+          <dt>Mesh offset</dt><dd id="offset"></dd>
+          <dt>Normal sign</dt><dd id="sign"></dd>
+          <dt>Stack shift</dt><dd id="shift"></dd>
+          <dt>Deck size</dt><dd id="size"></dd>
+          <dt>Nonzero stacks</dt><dd id="count"></dd>
+        </dl>
+        <p class="note">Depth counts steps along the signed normal. Mesh offset uses the original normal. Verify physical alignment separately.</p>
+        <div id="warning"></div>
+        <div id="reduced" class="note" hidden>Reduced view can skip sites. The value still comes from the selected site. Choose 1:1 to see it.</div>
+        <div class="note">Amber marks stacks where all 17 values are zero. One layer can be zero while others are nonzero. The deck cannot tell you why a stack is zero.</div>
+      </section>
+      <footer id="keys">
+        <div>Move to inspect · Click to pin or unpin</div>
+        <div>Drag to pan · Wheel to zoom</div>
+        <div><kbd>Arrows</kbd> move and pin · <kbd>Shift</kbd> moves 10</div>
+        <div><kbd>[ ]</kbd> depth · <kbd>0</kbd> depth zero · <kbd>M</kbd> tint</div>
+        <div><kbd>+ −</kbd> zoom · <kbd>F</kbd> fit · <kbd>Esc</kbd> unpin</div>
+      </footer>
+    </aside>
+  </div>
+</main>
+<script>(() => {
+'use strict'
+// SPDX-License-Identifier: MIT
+const $ = id => document.getElementById(id)
+const text = (id, value) => { $(id).textContent = value }
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+const signed = n => n > 0 ? '+' + n : String(n)
+const canvas = $('image'), ctx = canvas.getContext('2d')
+$('mode').setAttribute('role','status')
+const bars = Array.from({length:17}, () => $('profile').appendChild(document.createElement('i')))
+const LIMIT = 4194304
+const table = Uint32Array.from({length:256}, (_, c) => {
+  for (let i=0; i<8; ++i) c = (c >>> 1) ^ ((c & 1) ? 0xedb88320 : 0)
+  return c
+})
+let generation = 0, reader, deck, plane, x, y, pinned, tinted, drag, frame, pixels
+let scale, left, top, fitting, painted
+
+class DeckError extends Error {}
+function requireDeck(ok, reason) {
+  if (!ok) throw new DeckError(reason)
+}
+
+async function decode(buffer, ticket) {
+  const b = new Uint8Array(buffer), v = new DataView(buffer)
+  const u32 = p => v.getUint32(p,true)
+  requireDeck(b.length >= 50 && u32(0) === 0x31445449, 'Expected an ITD1 deck.')
+  const w = u32(4), h = u32(8), n = w*h, x0 = u32(12), y0 = u32(16)
+  const sign = v.getInt8(20), shift = v.getInt8(21), count = u32(24)
+  requireDeck(w && h && w <= 4096 && h <= 4096 && n <= LIMIT &&
+    x0+w <= 2147483647 && y0+h <= 2147483647, 'Invalid grid or origin.')
+  requireDeck(Math.abs(sign) === 1 && Math.abs(shift) <= 6 && shift%2 === 0 &&
+    b[22] === 17 && b[23] === 0, 'Invalid stack settings.')
+  requireDeck(b.length === 32 + 18*n, 'Length differs from the declared grid.')
+  let c = -1
+  for (let i=0; i<28; ++i) c = (c>>>8) ^ table[(c^b[i])&255]
+  for (let start=32; start<b.length; start+=4194304) {
+    const end = Math.min(start+4194304, b.length)
+    for (let i=start; i<end; ++i) c = (c>>>8) ^ table[(c^b[i])&255]
+    if (end < b.length) {
+      await new Promise(resolve => setTimeout(resolve, 0))
+      if (generation !== ticket) return
+    }
+  }
+  requireDeck((~c >>> 0) === u32(28), 'Checksum mismatch. Check the source file.')
+  const mask = b.subarray(32,32+n), data = b.subarray(32+n)
+  let sum = 0
+  for (let i=0; i<n; ++i) {
+    let hit = 0
+    for (let j=i; j<data.length; j+=n) if (data[j]) { hit = 1; break }
+    requireDeck(mask[i] === hit, 'Support differs from the stored samples.')
+    sum += hit
+  }
+  requireDeck(sum === count, 'Incorrect support count.')
+  return {w,h,n,x0,y0,sign,shift,count,mask,data}
+}
+
+// The example's flat grid places each sample exactly on a generated voxel.
+function exampleDeck() {
+  const w = 103, h = 67, n = w*h, x0 = 9, y0 = 11
+  const b = new Uint8Array(32+18*n), header = new DataView(b.buffer)
+  const put = (offset, value) => header.setUint32(offset,value,true)
+  put(0,0x31445449) // ITD1
+  put(4,w); put(8,h); put(12,x0); put(16,y0)
+  b[20] = 1; b[22] = 17 // sign +1, shift and reserved byte stay zero
+
+  let count = 0
+  for (let i=0; i<n; ++i) {
+    const x = x0+8+i%w, y = y0+8+Math.floor(i/w)
+    if ((x>=64 && y>=64) || (x-38)**2+(y-40)**2<=81) continue
+    const patch = x>=54 && x<=62 && y>=38 && y<=46
+    for (let d=0; d<17; ++d) {
+      const z = 32+d-8, stripe = x-50-z
+      let value = 16+x+Math.floor(y/2)+Math.floor(z/2)
+      if (patch) value = z===38 ? 212 : 0
+      else if (y>=26 && y<=50 && stripe>=0 && stripe<=(y>=48 ? 11 : 2)) value = 255
+      b[32+(d+1)*n+i] = value
+      if (value) b[32+i] = 1
+    }
+    count += b[32+i]
+  }
+  put(24,count)
+  let crc = -1
+  for (let i=0; i<b.length; ++i) {
+    if (i>=28 && i<32) continue
+    crc = (crc>>>8) ^ table[(crc^b[i])&255]
+  }
+  put(28,~crc >>> 0)
+  return b.buffer
+}
+
+function sourceLabel(generated) {
+  $('deckTitle').hidden = generated
+  $('exampleTag').hidden = $('exampleHint').hidden = !generated
+  text('exampleTag', generated ? 'Generated example' : '')
+  text('exampleHint', generated
+    ? 'Start at X 74, Y 32 on depth 0. Press ] then Right to follow the stripe. Watch 255 → 134 → 255.'
+    : '')
+  canvas.setAttribute('aria-label',generated ? 'Inspect CT samples · Generated example' : 'Inspect CT samples')
+  canvas.setAttribute('aria-describedby',generated ? 'exampleHint keys' : 'keys')
+}
+
+// Files and generated bytes share the decoder and the same selection ticket.
+async function validateAndOpen(buffer,ticket,generated) {
+  try {
+    const checked = await decode(buffer,ticket)
+    if (ticket !== generation) return
+    openDeck(checked,generated)
+  } catch (error) {
+    if (ticket === generation) reset(error instanceof DeckError
+      ? error.message : 'Could not open this deck.')
+  }
+}
+
+$('example').onclick = () => {
+  reset('Checking example…',true)
+  const ticket = generation
+  try { return validateAndOpen(exampleDeck(),ticket,true) }
+  catch { if (ticket === generation) reset('Could not build the example.') }
+}
+
+function reset(message = '', pending = false) {
+  ++generation
+  sourceLabel(false)
+  if (reader) reader.abort()
+  reader = null
+  cancelAnimationFrame(frame)
+  frame = 0
+  if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id)
+  drag = deck = pixels = painted = null
+  document.body.classList.remove('over')
+  canvas.width = canvas.height = 1
+  $('picker').value = $('x').value = $('y').value = ''
+  $('slider').value = 8
+  $('slider').removeAttribute('aria-valuetext')
+  for (const id of 'range mode depth raw support probe count size sign shift offset warning scale layer low high first last jumpError'.split(' ')) text(id,'')
+  for (const bar of bars) { bar.className = ''; bar.style.height = '' }
+  $('marker').hidden = $('workspace').hidden = $('open').hidden = true
+  $('marker').removeAttribute('style')
+  $('reduced').hidden = true
+  $('empty').hidden = false
+  $('clear').hidden = !pending
+  text('message',message)
+  if (message && !pending) $('choose').focus()
+}
+
+function load(files) {
+  const file = files.length === 1 ? files[0] : null
+  reset('Checking file…',true)
+  if (!file || file.size < 50 || file.size > 32+18*LIMIT)
+    return reset('Choose one .itd file within the deck size limit.')
+  const ticket = generation, r = new FileReader()
+  reader = r
+  r.onerror = () => { if (generation === ticket) reset('Unable to read the selected file.') }
+  r.onload = () => {
+    if (ticket !== generation) return
+    reader = null
+    return validateAndOpen(r.result,ticket,false)
+  }
+  try { r.readAsArrayBuffer(file) } catch { reset('Could not read the file.') }
+}
+
+$('open').onclick = $('choose').onclick = () => $('picker').click()
+$('picker').onchange = e => {
+  const list = Array.from(e.target.files)
+  e.target.value = ''
+  if (list.length) load(list)
+}
+$('clear').onclick = () => { reset(); $('choose').focus() }
+window.addEventListener('pagehide', () => reset())
+window.addEventListener('dragover', e => {
+  e.preventDefault()
+  document.body.classList.add('over')
+})
+window.addEventListener('dragleave', e => {
+  if (!e.relatedTarget) document.body.classList.remove('over')
+})
+window.addEventListener('drop', e => {
+  e.preventDefault()
+  document.body.classList.remove('over')
+  if (e.dataTransfer?.files?.length) load(e.dataTransfer.files)
+})
+
+function openDeck(d,generated) {
+  deck = d
+  sourceLabel(generated)
+  const {x0,y0,w,h,shift,sign,count,n} = d
+  $('workspace').hidden = $('open').hidden = $('clear').hidden = false
+  $('empty').hidden = true
+  text('message','')
+  text('size',w+' × '+h)
+  text('range','X '+x0+'–'+(x0+w-1)+' · Y '+y0+'–'+(y0+h-1))
+  text('sign',signed(sign))
+  text('shift',signed(shift))
+  text('count',count.toLocaleString()+' / '+n.toLocaleString())
+  text('warning',count ? '' : 'All stacks in this deck are zero.')
+  for (const id of ['low','first']) text(id,signed(shift-8))
+  for (const id of ['high','last']) text(id,signed(shift+8))
+  x = generated ? 74-x0 : Math.floor(w/2)
+  y = generated ? 32-y0 : Math.floor(h/2)
+  pinned = generated
+  tinted = true
+  $('tint').setAttribute('aria-pressed','true')
+  plane = 8-shift
+  fitting = true
+  resize()
+  layer(plane,false)
+  canvas.focus()
+}
+
+function layer(d,keepFields = true) {
+  if (!deck) return
+  plane = clamp(d,0,16)
+  const depth = plane-8+deck.shift
+  $('slider').value = plane
+  $('slider').setAttribute('aria-valuetext','Layer '+(plane+1)+', signed depth '+signed(depth))
+  if ((plane === 0 && document.activeElement === $('prev')) ||
+      (plane === 16 && document.activeElement === $('next'))) $('slider').focus()
+  $('prev').disabled = plane === 0
+  $('next').disabled = plane === 16
+  text('depth',signed(depth))
+  text('layer','Layer '+(plane+1)+' / 17')
+  text('offset',signed(deck.sign*depth))
+  inspect(keepFields)
+  redraw()
+}
+
+// Prefer the center of the visible part. Confirm ownership with paint's rule.
+// At a half-pixel tie the adjacent center may be the only matching one.
+function markerAxis(start, site, size, scale) {
+  const lo = Math.max(0,start+site*scale), hi = Math.min(size,start+(site+1)*scale)
+  const mid = clamp(Math.floor((lo+hi)/2),0,size-1)
+  for (const k of [mid,mid-1,mid+1])
+    if (k>=0 && k<size && Math.floor((k+.5-start)/scale)===site) return k+.5
+  return null
+}
+
+function mark() {
+  if (!painted) { $('marker').hidden = true; return }
+  const {left,top,scale} = painted
+  const a = markerAxis(left,x,canvas.width,scale), b = markerAxis(top,y,canvas.height,scale)
+  const hidden = a === null || b === null
+  $('marker').hidden = hidden
+  if (!hidden) {
+    $('marker').style.left = a*100/canvas.width+'%'
+    $('marker').style.top = b*100/canvas.height+'%'
+  }
+  const state = pinned ? 'Pinned' : 'Probe'
+  const omitted = scale < 1 && left+x*scale < canvas.width && left+(x+1)*scale > 0 &&
+    top+y*scale < canvas.height && top+(y+1)*scale > 0
+  const label = hidden ? state + (omitted ? ' · Skipped at this zoom' : ' · Off screen') : state
+  if ($('mode').textContent !== label) text('mode',label)
+}
+
+function hasDraft() {
+  return $('x').value !== String(deck.x0+x) || $('y').value !== String(deck.y0+y)
+}
+
+function draftNotice() {
+  const notice = hasDraft() ? 'Pending coordinates. Choose Go or press Enter. The profile follows the selected site.' : ''
+  if ($('jumpError').textContent !== notice) text('jumpError',notice)
+}
+
+function inspect(keepFields = false) {
+  const i = y*deck.w+x, value = deck.data[plane*deck.n+i], supported = deck.mask[i]
+  if (!keepFields) {
+    $('x').value = deck.x0+x
+    $('y').value = deck.y0+y
+    text('jumpError','')
+  } else if (!$('jumpError').textContent) draftNotice()
+  text('raw',value)
+  text('support',supported ? 'Nonzero stack' : 'All-zero stack')
+  $('support').classList.toggle('off', !supported)
+  for (let d=0; d<17; ++d) {
+    bars[d].style.height = (100*deck.data[d*deck.n+i]/255)+'%'
+    bars[d].className = d === plane ? 'on' : ''
+  }
+  text('probe','X '+(deck.x0+x)+' · Y '+(deck.y0+y)+' · depth '+signed(plane-8+deck.shift)+' · stored value '+value+(supported ? ' · nonzero stack' : ' · all-zero stack'))
+  mark()
+}
+
+function constrain() {
+  function bound(pos,visible,length) {
+    if (length < 1) return Math.floor(visible/2)+.5-length/2
+    if (length <= visible) return (visible-length)/2
+    return clamp(pos,visible-length,0)
+  }
+  left = bound(left,canvas.width,deck.w*scale)
+  top = bound(top,canvas.height,deck.h*scale)
+}
+
+function fit() {
+  fitting = true
+  scale = Math.min((canvas.width-12)/deck.w,(canvas.height-12)/deck.h)
+  scale = Math.max(scale,1/4096)
+  left = top = 0
+  constrain()
+  redraw()
+}
+
+function resize() {
+  if (!deck) return
+  const w = canvas.clientWidth, h = canvas.clientHeight
+  if (!w || !h) return
+  const ratio = Math.min(1,4096/w,4096/h,Math.sqrt(LIMIT/(w*h)))
+  const a = Math.max(1,Math.floor(w*ratio)), b = Math.max(1,Math.floor(h*ratio))
+  if (pixels && canvas.width === a && canvas.height === b) return
+  if (!fitting) {
+    left += (a-canvas.width)/2
+    top += (b-canvas.height)/2
+  }
+  painted = null
+  $('marker').hidden = true
+  if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id)
+  drag = null
+  canvas.width = a
+  canvas.height = b
+  pixels = ctx.createImageData(a,b)
+  if (fitting) fit()
+  else { constrain(); reveal(); redraw() }
+}
+new ResizeObserver(resize).observe(canvas)
+
+function redraw() {
+  if (!frame) frame = requestAnimationFrame(paint)
+}
+
+function paint() {
+  frame = 0
+  if (!deck || !pixels) return
+  const {width:w,height:h} = canvas
+  const {data,mask,n} = deck, rgba = pixels.data
+  const columns = new Int32Array(w)
+  for (let a=0; a<w; ++a) columns[a] = Math.floor((a+.5-left)/scale)
+  for (let b=0, k=0; b<h; ++b) {
+    const row = Math.floor((b+.5-top)/scale)
+    for (let a=0; a<w; ++a, k+=4) {
+      const col = columns[a]
+      if (col<0 || row<0 || col>=deck.w || row>=deck.h) {
+        rgba[k+3] = 0
+        continue
+      }
+      const i = row*deck.w+col
+      if (tinted && !mask[i]) {
+        rgba[k] = 215; rgba[k+1] = 136; rgba[k+2] = 72
+      } else rgba[k] = rgba[k+1] = rgba[k+2] = data[plane*n+i]
+      rgba[k+3] = 255
+    }
+  }
+  ctx.putImageData(pixels,0,0)
+  painted = {left,top,scale}
+  $('reduced').hidden = scale >= 1
+  text('scale',Number((scale*100).toFixed(1))+'%')
+  mark()
+}
+
+function locationOf(e, view = {left,top,scale}) {
+  const r = canvas.getBoundingClientRect()
+  const a = (e.clientX-r.left)*canvas.width/r.width
+  const b = (e.clientY-r.top)*canvas.height/r.height
+  if (!(a>=0 && a<canvas.width && b>=0 && b<canvas.height)) return null
+  const u = Math.floor((Math.floor(a)+.5-view.left)/view.scale)
+  const v = Math.floor((Math.floor(b)+.5-view.top)/view.scale)
+  return u>=0 && u<deck.w && v>=0 && v<deck.h ? {u,v,a:Math.floor(a)+.5,b:Math.floor(b)+.5} : null
+}
+
+function reveal() {
+  function follow(start, value, size) {
+    const p = start+(value+.5)*scale
+    const pad = Math.min(size/3,Math.max(12,scale/2))
+    return start + clamp(p,pad,size-pad)-p
+  }
+  left = follow(left,x,canvas.width)
+  top = follow(top,y,canvas.height)
+  constrain()
+}
+
+function move(u,v,lock) {
+  x = clamp(u,0,deck.w-1)
+  y = clamp(v,0,deck.h-1)
+  pinned = lock
+  if (lock) { reveal(); redraw() }
+  inspect()
+}
+
+function zoom(next, at) {
+  const a = at ? at.a : Math.floor(canvas.width/2)+.5
+  const b = at ? at.b : Math.floor(canvas.height/2)+.5
+  const u = at ? (a-left)/scale : x+.5, v = at ? (b-top)/scale : y+.5
+  const full = Math.min(canvas.width/deck.w,canvas.height/deck.h)
+  scale = clamp(next,Math.min(1,full*.5),Math.max(64,full))
+  fitting = false
+  left = a-u*scale
+  top = b-v*scale
+  constrain()
+  redraw()
+}
+
+canvas.onpointerdown = e => {
+  if (!painted || drag || e.button !== 0) return
+  // Bind the click to the submitted pixels before focus or another frame.
+  const hit = locationOf(e,painted)
+  canvas.focus({preventScroll:true})
+  drag = {id:e.pointerId,x:e.clientX,y:e.clientY,left,top,moved:false,hit}
+  canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointermove = e => {
+  if (!painted) return
+  if (!drag) {
+    const p = locationOf(e,painted)
+    if (p && !pinned && (x !== p.u || y !== p.v)) move(p.u,p.v,false)
+    return
+  }
+  if (drag.id !== e.pointerId) return
+  const dx = e.clientX-drag.x, dy = e.clientY-drag.y
+  if (!drag.moved && Math.hypot(dx,dy)<4) return
+  drag.moved = true
+  const r = canvas.getBoundingClientRect()
+  left = drag.left+dx*canvas.width/r.width
+  top = drag.top+dy*canvas.height/r.height
+  constrain()
+  redraw()
+}
+canvas.onpointerup = e => {
+  if (!drag || drag.id !== e.pointerId) return
+  const {moved,hit:p,x:startX,y:startY} = drag
+  drag = null
+  if (moved || !p || Math.hypot(e.clientX-startX,e.clientY-startY)>=4) return
+  const r = canvas.getBoundingClientRect()
+  if (e.clientX>=r.left && e.clientX<r.left+r.width && e.clientY>=r.top && e.clientY<r.top+r.height)
+    move(p.u,p.v,!pinned)
+}
+canvas.onpointercancel = canvas.onlostpointercapture = e => {
+  if (drag?.id === e.pointerId) drag = null
+}
+canvas.addEventListener('wheel', e => {
+  if (!painted || drag || e.ctrlKey || e.metaKey || !e.deltaY) return
+  const p = locationOf(e)
+  if (!p) return
+  e.preventDefault()
+  zoom(scale*(e.deltaY<0 ? 1.25 : .8),p)
+  if (!pinned) {
+    const q = locationOf(e)
+    if (q) move(q.u,q.v,false)
+  }
+},{passive:false})
+
+function toggle() {
+  tinted = !tinted
+  $('tint').setAttribute('aria-pressed',String(tinted))
+  redraw()
+}
+function jump() {
+  const a = $('x').value.trim(), b = $('y').value.trim()
+  const u = Number(a)-deck.x0, v = Number(b)-deck.y0
+  if (!/^\d+$/.test(a) || !/^\d+$/.test(b) || u<0 || u>=deck.w || v<0 || v>=deck.h) {
+    text('jumpError','Enter a pixel inside the displayed bounds.')
+    return
+  }
+  move(u,v,true)
+  canvas.focus()
+}
+for (const id of ['x','y']) {
+  $(id).oninput = () => {
+    if (!deck) return
+    pinned = true
+    mark()
+    draftNotice()
+  }
+  $(id).onfocus = () => { pinned = true; mark() }
+  $(id).onkeydown = e => {
+    if (e.key === 'Enter') jump()
+    if (e.key === 'Escape') { inspect(); canvas.focus() }
+  }
+}
+$('go').onclick = jump
+$('one').onclick = () => zoom(1)
+$('plus').onclick = () => zoom(scale*2)
+$('minus').onclick = () => zoom(scale/2)
+$('fit').onclick = fit
+$('tint').onclick = toggle
+$('prev').onclick = () => layer(plane-1)
+$('next').onclick = () => layer(plane+1)
+$('surface').onclick = () => layer(8-deck.shift)
+$('slider').oninput = e => layer(e.target.valueAsNumber)
+canvas.onkeydown = e => {
+  if (!deck || drag || e.ctrlKey || e.metaKey || e.altKey) return
+  const n = e.shiftKey ? 10 : 1
+  switch (e.key.toLowerCase()) {
+    case 'arrowleft': move(x-n,y,true); break
+    case 'arrowright': move(x+n,y,true); break
+    case 'arrowup': move(x,y-n,true); break
+    case 'arrowdown': move(x,y+n,true); break
+    case '[': layer(plane-1); break
+    case ']': layer(plane+1); break
+    case '0': layer(8-deck.shift); break
+    case '=': case '+': zoom(scale*2); break
+    case '-': zoom(scale/2); break
+    case 'f': fit(); break
+    case 'm': if (!e.repeat) toggle(); break
+    case 'escape':
+      if (hasDraft()) { pinned = true; inspect() }
+      else { pinned = false; mark() }
+      break
+    default: return
+  }
+  e.preventDefault()
+}
+})()
+</script>
+</body>
+</html>

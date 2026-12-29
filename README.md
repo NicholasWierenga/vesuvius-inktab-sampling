@@ -10,6 +10,10 @@ InkTab flattens CT data along surface normals. Its [original tile planner](https
 
 ## Choose a workflow
 
+[Inspect a sheet through 17 CT layers](inspect/README.md). Download [the standalone viewer](inspect/viewer.html) and open it locally. Choose **Try example** to follow a generated stripe through depth without any setup. For your own registered sheet and verified local cubes, use the [desktop sampler](inspect/README.md#use-your-own-verified-local-inputs) or the [four-worker CPU option](inspect/native/README.md).
+
+[Prepare regional inputs for both detector directions](portable/README.md) while retaining the original parent coordinates. The [overlap sampler](portable/overlap/README.md) reuses depth samples across regular neighboring tiles.
+
 [Export a pair of maps from local blocks on Linux](export/README.md) with the prepared reader. Try a generated sheet without a model, check which input blocks a run reaches, or use your own Argus V3 graph for CPU predictions. This is a separate developer workflow.
 
 The [operator build](operator/README.md) combines the sampling correction with two changes for batch work. Late list replies cannot replace a newer segment choice. Stop lets work already claimed settle. Partially processed sheets may leave previews. Only completed sheets can contribute scores or exports. Confirm the selected segment before starting. Save each run in its own folder.
