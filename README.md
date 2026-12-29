@@ -10,6 +10,8 @@ InkTab flattens CT data along surface normals. Its [original tile planner](https
 
 ## Choose a workflow
 
+[Start from a local sharded CT volume](workflow/README.md). Try the generated example, then use a registered TIFXYZ sheet to sample 17 layers and open the checked deck in the offline viewer.
+
 [Inspect a sheet through 17 CT layers](inspect/README.md). Download [the standalone viewer](inspect/viewer.html) and open it locally. Choose **Try example** to follow a generated stripe through depth without any setup. For your own registered sheet and verified local cubes, use the [desktop sampler](inspect/README.md#use-your-own-verified-local-inputs) or the [four-worker CPU option](inspect/native/README.md).
 
 [Prepare regional inputs for both detector directions](portable/README.md) while retaining the original parent coordinates. The [overlap sampler](portable/overlap/README.md) reuses depth samples across regular neighboring tiles.
