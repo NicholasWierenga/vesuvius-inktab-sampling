@@ -1,0 +1,39 @@
+--- a/stridefast.cpp
++++ b/stridefast.cpp
+@@ -4,7 +4,8 @@
+ #include "intake.hpp"
+ #include "fuse.hpp"
+ #include "seal.hpp"
+ #include "publish.hpp"
++#include "pipe.hpp"
+ #include <charconv>
+ #include <chrono>
+ #include <exception>
+@@ -311,9 +312,11 @@
+     const auto k=streamfast::read_knots(arg[5]);
+     const auto grid=Clock::now();
+ 
+-    nativeview::intake::Input root;
+-    Store store(shape,simdfast::parse(arg[6],shape,root));
+-    load_blocks(store,root.get(),workers);
++    if (workers!=4 || std::string_view(arg[6])!="-")
++        throw runtime_error("expected four workers and pipe input");
++    scratchless::Pipe input(shape);
++    Store store(shape,input.declarations(k));
++    input.load(store);
+     const auto loaded=Clock::now();
+ #if !STRIDEFAST_DIRECT
+     // The load join precedes all high-face writes. No ray is sampled before
+@@ -378,10 +381,10 @@
+     const auto start=Clock::now();
+     try {
+         if (!streamfast::ieee()) throw std::runtime_error("unexpected FP mode");
+-        if (argc==9 && std::string_view(argv[1])=="render") render(argv,start);
++        if (argc==9 && std::string_view(argv[1])=="render-pipe") render(argv,start);
+         else if (argc==5 && std::string_view(argv[1])=="rays") diagnostic(argv);
+         else throw std::invalid_argument(
+-            "render Z Y X GRID BLOCKS OUT.itd THREADS | rays GRID RAYS.f32 VALID.u8");
++            "render-pipe Z Y X GRID - OUT.itd 4 | rays GRID RAYS.f32 VALID.u8");
+         if (!std::cout.flush()) throw std::runtime_error("completion report failed");
+         return 0;
+     } catch (const std::exception& e) {
