@@ -10,6 +10,8 @@ InkTab flattens CT data along surface normals. Its [original tile planner](https
 
 ## Choose a workflow
 
+[Export a pair of maps from local blocks on Linux](export/README.md) with the prepared reader. Try a generated sheet without a model, check which input blocks a run reaches, or use your own Argus V3 graph for CPU predictions. This is a separate developer workflow.
+
 The [operator build](operator/README.md) combines the sampling correction with two changes for batch work. Late list replies cannot replace a newer segment choice. Stop lets work already claimed settle. Partially processed sheets may leave previews. Only completed sheets can contribute scores or exports. Confirm the selected segment before starting. Save each run in its own folder.
 
 For a five- or seven-depth developer check, start with an ordinary operator build and [reuse overlapping samples](tail/README.md). The optional tool writes a separate copy. Its generated checks compare samples, masks and scheduling behavior. The [measurements](tail/COMPARISON.md) distinguish this code from the earlier single-tile controls.
