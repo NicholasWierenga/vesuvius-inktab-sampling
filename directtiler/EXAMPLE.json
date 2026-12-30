@@ -1,0 +1,31 @@
+{
+  "format": "inktab-tiler-v1",
+  "parent": {"w": 160, "h": 71},
+  "ctSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "job": {
+    "format": "local-inspect-v1",
+    "mode": "direct",
+    "meshPath": "/invented-dry-run/placeholder-grid",
+    "meshSha256": {
+      "meta.json": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "x.tif": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "y.tif": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "z.tif": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "groupPath": "/invented-dry-run/placeholder-volume.zarr",
+    "group": {
+      "name": "placeholder-volume.zarr",
+      "groupSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "arraySha256": "abababababababababababababababababababababababababababababababab",
+      "codec": "raw"
+    },
+    "step": 20,
+    "sign": 1,
+    "shift": 0,
+    "shape": [384, 1792, 3584],
+    "target": {"x": 182, "y": 104, "width": 2999, "height": 1297},
+    "buildSha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "packetSha256": null
+  },
+  "packetSha256": [null, null, null, null]
+}
